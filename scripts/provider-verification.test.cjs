@@ -346,3 +346,24 @@ test('source final is never credited to two canonical games, even across observa
  const missing=structuredClone(game);missing.competitions[0].competitors[0].score=null;
  assert.equal(P.independentHistoryCheck(report([a]),missing,'nba',now),'unknown');
 });
+
+test('provider UI identifies current and archived exact finals and original observations without overstating coverage',()=>{
+ const U=require('../dashboard/provider-verification-ui.js'),stamp=new Date(now-3600000).toISOString();
+ const r={version:M.VERSION,generatedAt:new Date(now).toISOString(),summary:{competitionFeeds:18},requestEfficiency:{network:81,reused:0,suppressed:0,historicalDiagnosticsReused:24,nativeFinalDiagnosticsReused:0,nativeHistoricalSampleReused:1,candidateDiagnosticsReused:8,providerCooldownSuppressed:1},providers:{
+  'nhl-native':{state:'verified-payload',coverage:'Official league final results only',requests:1,finalEvidence:[{observedAt:stamp}]},
+  'mlb-native':{state:'verified-payload',coverage:'One archived MLB final; no recent fixture coverage',historicalSample:true,requests:0,reusedFromPriorReport:true,checkedAt:stamp,finalEvidence:[{observedAt:stamp}]},
+  'balldontlie':{state:'verified-payload',coverage:'NBA game identity, schedule and final scores; not player-stat entitlement',quota:{remaining:4},finalEvidence:[]},
+  'sportsgameodds':{state:'authenticated-payload',finalEvidence:[{observedAt:stamp}]},
+  'highlightly':{state:'verified-payload',scope:'soccer-italy',records:5,finalEvidence:[{observedAt:stamp}]},
+  'sportstats':{state:'verified-payload',scope:'soccer-italy',finalEvidence:[]},
+  'sportscore':{state:'verified-payload',scope:'<script>',finalEvidence:[]},
+  'kalshi-direct':{state:'disabled'},'nfl-player-markets':{state:'disabled'},'basketball-markets':{state:'disabled'}
+ }};
+ const mlb=U.render(r,'mlb',false,null,now);
+ for(const x of ['Official MLB','1 exact matched finals','Archived sample (not current fixtures)','Reused prior observation','0 source requests',stamp,'Archived native samples: 1','Kalshi feeds disabled','Historical checks: 24'])assert.ok(mlb.includes(x),x);
+ assert.ok(!mlb.includes('Official NHL'));assert.ok(!mlb.includes('Verified provider data timestamp:'));
+ const nhl=U.render(r,'nhl',false,null,now);assert.match(nhl,/Official NHL/);assert.match(nhl,/Official league final results only/);assert.doesNotMatch(nhl,/Archived sample \(not current fixtures\)/);
+ const nba=U.render(r,'nba',false,null,now);assert.match(nba,/not player-stat entitlement/);assert.match(nba,/0 exact matched finals/);assert.match(nba,/4 quota remaining/);assert.match(nba,/SportsGameOdds · NBA final scores only/);
+ const soccer=U.render(r,'soccer',true,null,now);for(const x of ['Highlightly','SportStatsAPI','SportScore','Sample scope: Italy','&lt;script&gt;','0 exact matched finals'])assert.ok(soccer.includes(x),x);
+ assert.ok(!soccer.includes('<script>'));
+});
