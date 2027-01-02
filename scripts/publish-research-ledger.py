@@ -251,15 +251,15 @@ def reconcile(relative, incoming: bytes, remote: bytes|None):
   for x in ours.get('legs',[]):
    if isinstance(x,dict) and x.get('key') and x['key'] not in legs:legs[x['key']]=x
   return (json.dumps({**theirs,'generatedAt':max(theirs.get('generatedAt',''),ours.get('generatedAt','')),'legs':list(legs.values())},separators=(',',':'))+'\n').encode(),'merged-soccer-player-grades'
- if relative.startswith(('daily-player-picks/nba/predictions/','daily-player-picks/nhl/predictions/','weekly-player-picks/nfl/predictions/')):return remote,'existing-nba-daily-player-capture'
+ if relative.startswith(('daily-player-picks/nba/predictions/','daily-player-picks/nhl/predictions/','daily-player-picks/nhl/matchups/','weekly-player-picks/nfl/predictions/')):return remote,'existing-nba-daily-player-capture'
  if relative.startswith(('daily-player-picks/nba/quotes/','weekly-player-picks/nfl/quotes/')) and isinstance(theirs,dict) and isinstance(ours,dict):
   if theirs.get('capturedAt')!=ours.get('capturedAt'):return remote,'league-quote-capture-mismatch'
   rows={x['key']:x for x in theirs.get('legs',[]) if isinstance(x,dict) and x.get('key')}
   for x in ours.get('legs',[]):
    if isinstance(x,dict) and x.get('key') and x['key'] not in rows:rows[x['key']]=x
   return (json.dumps({**theirs,'generatedAt':max(theirs.get('generatedAt',''),ours.get('generatedAt','')),'legs':list(rows.values())},separators=(',',':'))+'\n').encode(),'merged-league-pregame-quotes'
- if relative.startswith(('daily-player-picks/nba/results/','daily-player-picks/nhl/results/','weekly-player-picks/nfl/results/')) and isinstance(theirs,dict) and isinstance(ours,dict):
-  if theirs.get('day')!=ours.get('day') or theirs.get('week')!=ours.get('week') or theirs.get('capturedAt')!=ours.get('capturedAt'):return remote,'daily-player-capture-mismatch'
+ if relative.startswith(('daily-player-picks/nba/results/','daily-player-picks/nhl/results/','daily-player-picks/nhl/matchup-results/','weekly-player-picks/nfl/results/')) and isinstance(theirs,dict) and isinstance(ours,dict):
+  if theirs.get('gameId')!=ours.get('gameId') or theirs.get('day')!=ours.get('day') or theirs.get('week')!=ours.get('week') or theirs.get('capturedAt')!=ours.get('capturedAt'):return remote,'daily-player-capture-mismatch'
   def resolved_daily(x):
    import math
    return x.get('status') in ('hit','miss') and x.get('marketSettlement') is False and type(x.get('actual')) in (int,float) and math.isfinite(x['actual']) and parse_time(x.get('observedAt')) is not None

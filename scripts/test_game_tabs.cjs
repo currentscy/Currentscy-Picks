@@ -300,3 +300,22 @@ test('soccer final player tier restores only an exact immutable pregame board',a
  cache.delete(key);context.evidenceJSON=async()=>({...board,capturedAt:'2026-12-06T18:01:00Z'});await load(scope,g);assert.equal(cache.get(key).status,'missing');assert.match(context.soccerScriptTierPanel({id:'soccer'},g,{awayScore:2,homeScore:1,winner:'Away Club'},null,{goals:{away:2,home:1}}),/No archived soccer player tier available/);
  }finally{cache.delete(key);context.evidenceJSON=oldFetch;context.soccerLeague=oldLeague}
 });
+
+test('NHL fixture shows and opens one three-tier research tab without creating retrospective picks',()=>{
+ const oldId=sp.id,oldName=sp.name,oldTab=state.tab,oldDate=game.date,oldCompleted=game.completed;
+ try{sp.id='nhl';sp.name='NHL';context.scheduleCache.nhl=[game];context.predictionCache.nhl={[game.id]:p};context.gameEvidenceCache['nhl:'+game.id]=evidence;
+  const pre=page('Parlays');assert.match(pre,/data-tab="Parlays"/);assert.match(pre,/NHL player parlays/);for(const title of ['Conservative · 10','Moderate · 5','Aggressive · 3'])assert.equal(pre.split(title).length,2);
+  game.date='2020-01-01T18:00:00Z';game.completed=true;vm.runInContext("nhlMatchupArchives.set('nhl:'+state.game+':2020-01-01T18:00:00Z',{at:Date.now(),loading:false})",context);
+  const post=page('Parlays');assert.match(post,/No original pregame three-tier board was archived/);assert.match(post,/No retroactive picks/);assert.match(post,/data-tab="Postgame"/);
+  assert.match(src,/selected==='Parlays'&&!\['nfl','nba','nhl','soccer'\]/);
+ }finally{sp.id=oldId;sp.name=oldName;state.tab=oldTab;game.date=oldDate;game.completed=oldCompleted;vm.runInContext('nhlMatchupArchives.clear()',context);}
+});
+
+test('NHL matchup board browser verifies an actual captured model and rejects wrong fixture, duplicate or late capture',()=>{
+ const N=require('./nhl-daily-player-archive.cjs'),I=require('../ai-core/player-intelligence-v647.js'),S=require('../ai-core/sharp-money-v2.js');
+ const now=Date.now(),g={id:'100',date:new Date(now+3600000).toISOString(),state:'pre',competitors:[{homeAway:'away',team:{id:'a'}},{homeAway:'home',team:{id:'b'}}]};
+ const row={gameId:g.id,date:g.date,playerId:'p',teamId:'a',threshold:1,direction:'under',metric:'goals',name:'P',label:'Under 1 goals',hit:10,sample:10,recentHit:5,injuryVerified:true,rank:.8};
+ row.intelligence=I.analyze({sport:'nhl',metric:'goals',line:1,direction:'under',gameId:g.id,playerId:'p',teamId:'a',kickoff:g.date,now,availabilityVerified:true,rows:Array.from({length:10},(_,i)=>({gameId:'old'+i,date:new Date(now-(i+1)*86400000).toISOString(),value:0,workload:15}))});
+ const b=N.captureMatchup(g,[{gameId:g.id,teamId:'a',injuryVerified:true,historyGames:10,picks:[row]},{gameId:g.id,teamId:'b',injuryVerified:true,historyGames:10,picks:[]}],now),old=context.window.CurrentscySharpMoneyV2;
+ try{context.window.CurrentscySharpMoneyV2=S;const valid=vm.runInContext('nhlMatchupValid',context);assert.equal(valid(b,g,now),true);assert.equal(valid({...b,awayId:'wrong'},g,now),false);assert.equal(valid({...b,capturedAt:g.date},g,now+7200000),false);assert.equal(valid({...b,tiers:[[b.tiers[0][0],b.tiers[0][0]],[],[]]},g,now),false)}finally{context.window.CurrentscySharpMoneyV2=old;}
+});
