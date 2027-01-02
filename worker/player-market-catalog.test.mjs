@@ -128,3 +128,11 @@ test('league scans referenced full weekly fixtures and rejects negative, zero, o
  const html=await (await playerMarketCatalog(new Request(u),null,{cache:null,clock:()=>now,fetcher})).text();
  assert.equal(seen.filter(x=>x.includes('raw.githubusercontent.com')).length,2);assert.match(html,/Third Player/);assert.match(html,/Fourth Player/);assert.doesNotMatch(html,/First Player|Second Player|Fifth Player/);assert.equal((html.match(/class="name">Third Player/g)||[]).length,1);assert.equal((html.match(/class="ranked-card"/g)||[]).length,3);
 });
+
+test('authorized matchup ground-truth coverage counts exact observations before display filtering and deduplicates threshold rows',async()=>{
+ const targets=[{id:'conservative',primary:[['First Player','receptions',4,'over'],['Second Player','receptions',3,'under']],alternatives:[]},{id:'moderate',primary:[['First Player','receptions',4,'over']],alternatives:[]},{id:'aggressive',primary:[['Third Player','receptions',5,'over']],alternatives:[]}],presentation=[[['11',.96,0],['22',.85,0]],[['11',.96,0]],[['33',.81,0]]];
+ const bySeries=new Map([['KXNFLREC',{rows:[{label:'First Player: 4+',yes:98,no:null},{label:'Second Player: 3+',yes:null,no:80}],partial:false}]]);bySeries.source='Authorized market';
+ const url='https://example.org/player-market-catalog?'+new URLSearchParams({sport:'nfl',away:'BAL',home:'CIN',kickoff:new Date(kick).toISOString(),targets:JSON.stringify(targets),presentation:JSON.stringify(presentation)});
+ const r=await playerMarketCatalog(new Request(url),null,{cache:null,clock:()=>kick-3600000,authorizedLoader:async()=>[bySeries]});
+ const html=await r.text();assert.equal(r.status,200);assert.match(html,/3 athletes · 3 distinct forecast thresholds · 2 exact sides with an observed market quote/);assert.match(html,/1\/5 rows displayed/);assert.doesNotMatch(html,/class="name">First Player|class="name">Third Player/);
+});
