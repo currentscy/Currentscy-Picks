@@ -395,3 +395,9 @@ Production verified: source `3033cd5ef610d79bcc415536278c3855c2221cfb` passed al
 ### 2027-01-02 — P01.03/P05.07 order-independent conflict quarantine in actual shared forecast history
 
 The active browser/headless engine previously rejected a conflicting independent final only on the arriving row. If a matching copy had already entered the scoring history, an inconsistent later copy could leave the earlier row in the model inputs; the result could depend on asynchronous response order. Now a confirmed provider conflict permanently excludes that fixture for the current forecast pass and removes previously accepted scoring history from both teams, seen IDs and completed-game history, including the staged soccer history. The conflict takes precedence in verification counts and excludes tactical score-flow use. No provider calls, weights, archived predictions or market handling changed. Actual shared forecast regression tests verify equal forecasts to the clean history regardless of matching/conflicting copy arrival order and correct verified/conflict counts. 73 targeted daily-winner, provider and production-forecast tests passed. Deployment pending.
+
+
+### 2027-01-02 — P01.03/P05.07 shared fixture provenance
+
+- Prior commit `9168ac633ccc8228ca20f7a04d7c8782f6b42004`: all 14 release workflows succeeded, including the all-sport regression gate, public tab smoke and Pages publication.
+- The existing shared production display boundary now rejects mismatched supplied fixture identity, kickoff, winner identity and invalid, future or post-kickoff capture timestamps on cached current and archived forecasts. Exact league is checked for frozen boards; legacy caller-verified forecasts lacking optional fields remain readable. No forecast weights, historic records, provider requests or market data changed. New focused local test passed eight sport/competition scopes and legacy soccer league checks. Full release verification pending.

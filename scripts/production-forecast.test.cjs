@@ -220,3 +220,20 @@ test('other team sports use exact historical opponent scheme evidence in shared 
   assert.deepEqual(P.scenarioStory(script,{...packet,market:{price:.99}},[],now),story);
  }
 });
+
+ test('shared display rejects stale or mismatched candidate provenance without rewriting legacy records',()=>{
+ const now=Date.parse('2027-01-02T16:00:00Z'),date='2027-01-02T20:00:00Z',g={id:'g',date,competitors:[{homeAway:'away',team:{id:'a'}},{homeAway:'home',team:{id:'h'}}]},p={winner:'A',winnerId:'a',awayScore:2,homeScore:1};
+ for(const scope of ['nfl','nba','ncaa','ncaab','nhl','mlb','soccer:eng.1','ufc']){
+  const candidate={...p,...(scope==='ufc'?{eligible:true}:{}),gameId:g.id,kickoff:date,capturedAt:new Date(now-1000).toISOString()};
+  assert.equal(P.resolve(scope,g,{current:candidate,now}),candidate);
+  assert.equal(P.resolve(scope,g,{archive:candidate,started:true,now}),candidate);
+  for(const delta of [{gameId:'other'},{kickoff:'2027-01-02T21:00:00Z'},{winnerId:'other'},{capturedAt:date},{capturedAt:new Date(now+1000).toISOString()},{capturedAt:'bad'},{productionFixture:'other'}]){
+   const invalid={...candidate,...delta};assert.equal(P.resolve(scope,g,{current:invalid,now}),null);assert.equal(P.resolve(scope,g,{archive:invalid,started:true,now}),null);
+   assert.equal(P.resolve(scope,g,{archive:invalid,current:candidate,now}),candidate);
+  }
+ }
+ const target={...g,sourcePath:'soccer/eng.1'},other={...g,sourcePath:'soccer/eng.2'},record={game:other,capturedAt:new Date(now-1000).toISOString(),forecast:p};
+ assert.equal(P.frozen(record,target,now,'soccer:eng.1'),null);
+ assert.equal(P.frozen(record,other,now,'soccer:eng.1'),null);
+ assert.equal(P.frozen({...record,game:target},target,now,'soccer:eng.1').winner,'A');
+});

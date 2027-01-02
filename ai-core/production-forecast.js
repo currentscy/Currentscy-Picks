@@ -42,9 +42,19 @@ function checkpoint(scope,g,p,at){
  if(p.productionFixture&&p.productionFixture!==key||p.capturedAt!=null&&(!Number.isFinite(Date.parse(p.capturedAt))||Date.parse(p.capturedAt)>capture))return null;
  return {...p,productionFixture:key,capturedAt:p.capturedAt||new Date(capture).toISOString()};
 }
+// A cached candidate can have a valid event ID yet describe an older kickoff or
+// different participant set. Enforce every supplied provenance field at the
+// common display boundary; legacy caller-verified records without fields remain valid.
+function fixtureProvenance(scope,g,p,now){
+ const key=fixtureKey(scope,g),k=Date.parse(g?.date),i=identity(g);
+ if(!key||!eligible(scope,p))return false;
+ if(p.productionFixture&&p.productionFixture!==key||p.gameId!=null&&cleanId(p.gameId)!==cleanId(g.id)||p.kickoff!=null&&Date.parse(p.kickoff)!==k)return false;
+ if(p.capturedAt!=null){const at=Date.parse(p.capturedAt);if(!Number.isFinite(at)||at>now||at>=k)return false;}
+ return p.winnerId==null||String(p.winnerId)==='draw'||!!i&&[i.awayId,i.homeId].includes(String(p.winnerId));
+}
 function frozen(entry,g,now=Date.now(),scope=null){
  const k=Date.parse(g?.date),eg=entry?.game,p=entry?.forecast,recorded=entry?.capturedAt??p?.capturedAt,at=Date.parse(recorded);
- if(!eligible(scope,p)||!sameFixture(eg,g)||String(entry.id??eg.id)!==String(g.id)||Date.parse(entry.date??eg.date)!==k||!Number.isFinite(at)||at>=k||at>now||/cancel|postpon|abandon|suspend/i.test(g.status||''))return null;
+ if(!eligible(scope,p)||!sameFixture(eg,g,scope||'team')||String(entry.id??eg.id)!==String(g.id)||Date.parse(entry.date??eg.date)!==k||!Number.isFinite(at)||at>=k||at>now||/cancel|postpon|abandon|suspend/i.test(g.status||''))return null;
  const i=identity(g);
  if(p.gameId!=null&&String(p.gameId)!==String(g.id)||p.kickoff!=null&&Date.parse(p.kickoff)!==k||p.capturedAt!=null&&(!Number.isFinite(Date.parse(p.capturedAt))||Date.parse(p.capturedAt)>at)||p.winnerId!=null&&String(p.winnerId)!=='draw'&&![i.awayId,i.homeId].includes(String(p.winnerId))||scope&&p.productionFixture&&p.productionFixture!==fixtureKey(scope,g))return null;
  return {...p,capturedAt:recorded};
@@ -57,8 +67,8 @@ function resolve(scope,g,{boards=[],archive=null,current=null,started=false,now=
  if(!fixtureKey(scope,g))return null;
  const saved=fromBoards(boards,g,now,scope);
  if(saved)return {...saved,archived:true};
- if(eligible(scope,archive)&&(!archive.productionFixture||archive.productionFixture===fixtureKey(scope,g)))return archive;
- if(started||now>=Date.parse(g.date)||g.completed||/cancel|postpon|abandon|suspend|final|complete/i.test(g.status||'')||!eligible(scope,current)||current.productionFixture&&current.productionFixture!==fixtureKey(scope,g))return null;
+ if(fixtureProvenance(scope,g,archive,now))return archive;
+ if(started||now>=Date.parse(g.date)||g.completed||/cancel|postpon|abandon|suspend|final|complete/i.test(g.status||'')||!fixtureProvenance(scope,g,current,now))return null;
  return current;
 }
 function currentAnalysis(scope,g,p,now=Date.now()){
