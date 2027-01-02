@@ -398,6 +398,32 @@ async function nativeHistory(fixtures,sport,get,now,previous=null){
  const unique=new Map(),conflict=new Set();for(const r of evidence){const old=unique.get(r.eventId);if(old&&(old.providerGameId!==r.providerGameId||old.awayScore!==r.awayScore||old.homeScore!==r.homeScore))conflict.add(r.eventId);else unique.set(r.eventId,r);}
  return {state:verified?'verified-payload':states[0]||'no-recent-fixtures',credentialResponseVerified:verified,finalEvidence:[...unique].filter(([id])=>!conflict.has(id)).map(([,v])=>v).slice(0,60),requests,states,coverage:'Official league final results only'};
 }
+// During MLB's empty schedule, verify one already archived exact final via
+// the official source. This is historical evidence, not present-day coverage.
+// Reuse the original observation for a day; the independent-history consumer
+// still enforces its own six-hour freshness limit.
+async function mlbHistoricalSample(old,history,get,now,previous=null){
+ const base={historicalSample:true,coverage:'One archived MLB final; no recent fixture coverage',requests:0,credentialResponseVerified:false,finalEvidence:[],states:[]};
+ if(!old||old.sport!=='mlb'||!R.valid(old,now)||!['0','1'].includes(String(old.outcome))||history?.state!=='verified-payload'||history.fixtureId!==old.id.split(':').at(-1)||history.fixtureStart!==old.start||JSON.stringify(history.participantIds)!==JSON.stringify(old.ids.slice().sort())||!historicalDates(old).includes(history.date)||!finite(ts(history.observedAt))||ts(history.observedAt)>now||now-ts(history.observedAt)>=DAY)return {...base,state:'historical-fixture-unconfirmed'};
+ const fixtureId=history.fixtureId,expected={fixtureId,kickoff:new Date(old.start).toISOString(),awayId:old.ids[0],homeId:old.ids[1],winner:String(old.outcome)};
+ const previousSample=previous?.version===VERSION?previous.providers?.['mlb-native']:null;
+ const sameSample=previousSample?.historicalSample===true&&JSON.stringify(previousSample.sampleIdentity)===JSON.stringify(expected);
+ const checkedAt=ts(previousSample?.checkedAt);
+ if(sameSample&&finite(checkedAt)&&checkedAt<=now&&now-checkedAt<DAY){
+  const rows=arr(previousSample.finalEvidence),row=rows[0],seen=ts(row?.observedAt);
+  const validRow=rows.length===1&&row.scope==='mlb'&&row.eventId===fixtureId&&row.kickoff===expected.kickoff&&row.awayId===expected.awayId&&row.homeId===expected.homeId&&validId(row.providerGameId)&&finite(seen)&&seen>old.start&&seen<=checkedAt&&[row.awayScore,row.homeScore].every(x=>Number.isSafeInteger(x)&&x>=0)&&row.awayScore!==row.homeScore;
+  const agrees=validRow&&String(row.awayScore>row.homeScore?0:1)===expected.winner;
+  if(previousSample.credentialResponseVerified===true&&validRow&&(previousSample.state==='verified-payload'&&agrees||previousSample.state==='score-conflict'))return {...previousSample,requests:0,historicalScoreboardRequests:0,reusedFromPriorReport:true};
+  if(previousSample.credentialResponseVerified===false&&!rows.length)return {...previousSample,requests:0,historicalScoreboardRequests:0,reusedFromPriorReport:true};
+ }
+ const done=(extra)=>({...base,sampleIdentity:expected,checkedAt:new Date(now).toISOString(),...extra});
+ const b=await get(boardUrl('baseball/mlb',history.date,'mlb')),v=schedule(b.data,'mlb',old.start-DAY,old.start+DAY),f=matchHistorical(old,v.fixtures);
+ const a=f?.participants?.find(p=>p.side==='away'),h=f?.participants?.find(p=>p.side==='home'),s=f?.nativeFinalScores;
+ if(b.meta.state!=='reachable'||v.state!=='verified-payload'||!f||a?.id!==expected.awayId||h?.id!==expected.homeId||![s?.away,s?.home].every(x=>Number.isSafeInteger(x)&&x>=0)||s.away===s.home||String(s.away>s.home?0:1)!==expected.winner)return done({state:'historical-scoreboard-unconfirmed',historicalScoreboardRequests:1,states:[b.meta.state]});
+ const r=await get('https://statsapi.mlb.com/api/v1/schedule?sportId=1&date='+nativeDay(old.start)),valid=r.meta.state==='reachable'&&Array.isArray(r.data?.dates);
+ const rows=valid?nativeFinalEvidence(r.data,[f],'mlb',r.meta.observedAt):[],row=rows[0],agree=rows.length===1&&row.awayScore===s.away&&row.homeScore===s.home;
+ return done({state:rows.length?(agree?'verified-payload':'score-conflict'):valid?'historical-result-unmatched':r.meta.state==='reachable'?'invalid-schema':r.meta.state,credentialResponseVerified:rows.length===1,finalEvidence:rows,requests:1,historicalScoreboardRequests:1,states:[valid?'received':r.meta.state],checkedAt:r.meta.observedAt||new Date(now).toISOString()});
+}
 // Independent soccer history from Highlightly: only named domestic competitions,
  // regulation finals, exact fixture identities. Use the existing shared gate.
 const HIGHLIGHTLY_LEAGUES={'soccer-england':['England','Premier League'],'soccer-spain':['Spain','La Liga'],'soccer-italy':['Italy','Serie A'],'soccer-germany':['Germany','Bundesliga'],'soccer-france':['France','Ligue 1'],'soccer-mexico':['Mexico','Liga MX'],'soccer-mls':['USA','Major League Soccer']};
@@ -555,6 +581,11 @@ async function run({now=Date.now(),fetcher=fetch,load=read,nbaKey=process.env.BA
   }else providers.balldontlie={state:'not-configured',productionEligible:false};
  }
  for(const sport of ['nhl','mlb'])providers[sport+'-native']=await nativeHistory(nativeFixtures[sport],sport,get,now,previousReport);
+ if(providers['mlb-native'].state==='no-recent-fixtures'&&scopes.mlb?.current?.every(x=>x.state==='empty-schedule')){
+  const old=verifiedHistorical('mlb',load('stabilization/results/mlb.json',[]),now);
+  if(old&&scopes.mlb.history?.state==='verified-payload')providers['mlb-native']=await mlbHistoricalSample(old,scopes.mlb.history,get,now,previousReport);
+ }
+
  Object.assign(providers,await universalConnections(get,footballToken,nbaFixtures,soccerFixtures,now));
  const soccerCheck=await footballHistory(soccerFixtures,get,now,footballKey,footballToken,previousReport);
  providers['api-football']={...providers['api-football'],historyVerification:soccerCheck.state,credentialResponseVerified:soccerCheck.credentialResponseVerified,finalEvidence:soccerCheck.finalEvidence,historyRequests:soccerCheck.requests,historyDiagnostics:soccerCheck.diagnostics||[]};
@@ -565,7 +596,8 @@ async function run({now=Date.now(),fetcher=fetch,load=read,nbaKey=process.env.BA
  const ai=load('ai/game-reviews.json',{});providers['archived-ai-reviews']={state:ai.successfulAIReviews>0?'archive-available':'archive-unavailable',records:ai.successfulAIReviews??null,providers:arr(ai.providersUsed).filter(x=>['Gemini','Groq','Workers AI'].includes(x)),reportGeneratedAt:ai.generatedAt||null,sourceFreshness:freshness(ai.generatedAt,now,48*3600000),independentLiveProbe:false};
  const freeAlternatives={};await Promise.all(freeSourcePlan(providers,now).map(async spec=>{const reuse=reusableCandidate(previousReport,spec,now);if(reuse){freeAlternatives[spec.id]=reuse;return;}const r=await get(spec.url);freeAlternatives[spec.id]={...timed(r,validateFreeSource(spec,r.data,now),48*3600000),source:spec.url,coverage:spec.coverage,productionEligible:false}}));
  manager.metrics.historicalDiagnosticsReused=Object.values(scopes).reduce((n,s)=>n+Number(s.history?.reusedFromPriorReport===true)+Number(s.detail?.reusedFromPriorReport===true),0);
- manager.metrics.nativeFinalDiagnosticsReused=['nhl','mlb'].filter(s=>providers[s+'-native']?.reusedFromPriorReport===true).length;
+ manager.metrics.nativeFinalDiagnosticsReused=['nhl','mlb'].filter(s=>providers[s+'-native']?.reusedFromPriorReport===true&&!providers[s+'-native']?.historicalSample).length;
+ manager.metrics.nativeHistoricalSampleReused=Number(providers['mlb-native']?.historicalSample===true&&providers['mlb-native']?.reusedFromPriorReport===true);
  manager.metrics.candidateDiagnosticsReused=Object.values(freeAlternatives).filter(x=>x.reusedFromPriorReport===true).length;
  manager.metrics.providerCooldownSuppressed=arr(providers['api-football']?.historyDiagnostics).filter(x=>x.requestSuppressed===true).length+Number(providers.balldontlie?.workload?.requestSuppressed===true);
  const archiveUfc=load('ufc/health.json',{}),archiveTennis=load('tennis/health.json',{});const report={schemaVersion:1,version:VERSION,generatedAt:new Date().toISOString(),pacificDate:currentDate,scopes,providers,freeAlternatives,requests:manager.metrics.network,requestEfficiency:manager.metrics,summary:{competitionFeeds:Object.keys(scopes).length,schedulePayloadVerified:Object.values(scopes).filter(x=>x.current.some(y=>y.state==='verified-payload')).length,scheduleAndDetailVerified:Object.values(scopes).filter(x=>x.state==='schedule-and-detail-verified').length,historicalFixtureVerified:Object.values(scopes).filter(x=>x.history?.state==='verified-payload').length,providerPayloadVerified:Object.values(providers).filter(x=>x.state==='verified-payload').length,providerChecks:Object.keys(providers).length},archivedCollectors:{ufc:archiveUfc.collectedAt||archiveUfc.generatedAt||archiveUfc.observedAt||null,tennis:archiveTennis.generatedAt||archiveTennis.observedAt||null},phase2Complete:false,productionChanged:false,limitations:['HTTP success is not payload validation. Empty schedules are not outages or verified coverage.','Observation time is not an exchange or provider data timestamp.','Same-provider fallback and archived records are not independent live confirmation.','AI bindings and historical reviews do not prove current inference; existing credential diagnostic remains separate.','No missing data, unsupported route, or absent quote is converted to a prediction.']};
@@ -573,4 +605,4 @@ async function run({now=Date.now(),fetcher=fetch,load=read,nbaKey=process.env.BA
  for(const v of Object.values(scopes))delete v.fixture;return report
 }
 if(require.main===module)run().then(r=>{A.write(path.join(ROOT,'provider-verification/report.json'),r);console.log(JSON.stringify({summary:r.summary,providers:Object.fromEntries(Object.entries(r.providers).map(([k,v])=>[k,v.state])),phase2Complete:r.phase2Complete}))}).catch(e=>{console.error('Provider verification failed:',e.name);process.exitCode=1});
-module.exports={VERSION,cfbdProbeSpec,quotaInfo,createRequestManager,collectorEvidence,bdlSlateUrl,bdlDays,bdlGameMatch,bdlFinalCheck,bdlFinalEvidence,bdlWorkloadEvidence,bdlWorkloadProbe,footballPlan,footballFinalEvidence,footballHistory,universalConnections,highlightlyFinalEvidence,highlightlyHistory,sportStatsFinalEvidence,sportScoreFinalEvidence,sportStatsHistory,sportScoreHistory,matchFinalRows,nativeFinalEvidence,nativeHistory,nbaTeamSearch,nbaDirectory,day,freshness,fixture,schedule,sameFixture,request,probeResult,inspectHealth,archivedStatus,scopeState,historicalDates,matchHistorical,reusableHistorical,reusableHistoricalDetail,freeSourcePlan,reusableCandidate,validateFreeSource,run};
+module.exports={VERSION,cfbdProbeSpec,quotaInfo,createRequestManager,collectorEvidence,bdlSlateUrl,bdlDays,bdlGameMatch,bdlFinalCheck,bdlFinalEvidence,bdlWorkloadEvidence,bdlWorkloadProbe,footballPlan,footballFinalEvidence,footballHistory,universalConnections,highlightlyFinalEvidence,highlightlyHistory,sportStatsFinalEvidence,sportScoreFinalEvidence,sportStatsHistory,sportScoreHistory,matchFinalRows,nativeFinalEvidence,nativeHistory,mlbHistoricalSample,nbaTeamSearch,nbaDirectory,day,freshness,fixture,schedule,sameFixture,request,probeResult,inspectHealth,archivedStatus,scopeState,historicalDates,matchHistorical,reusableHistorical,reusableHistoricalDetail,freeSourcePlan,reusableCandidate,validateFreeSource,run};

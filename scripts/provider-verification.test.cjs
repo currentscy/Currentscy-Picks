@@ -303,3 +303,22 @@ test('native scoreboard exposes numeric final scores only for completed native f
  assert.equal(M.fixture(final,e,'nba').nativeFinalScores,undefined);
  assert.equal(M.fixture({...final,competitors:[{...teams[0],score:''},teams[1]]},e,'nhl').nativeFinalScores.away,null);
 });
+
+test('offseason MLB uses one exact archived final and preserves original observations without repeated calls',async()=>{
+ const kick=now-50*86400000,stamp=new Date(kick).toISOString(),checked=new Date(now-1000).toISOString(),day=M.day(kick);
+ const old={id:'mlb:123',sport:'mlb',start:kick,ids:['1','2'],outcome:'0',source:'https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard?dates='+day};
+ const history={state:'verified-payload',observedAt:checked,fixtureId:'123',fixtureStart:kick,participantIds:['1','2'],date:day};
+ const teams=[{homeAway:'away',team:{id:'1',displayName:'Tampa Bay Rays'},score:'3'},{homeAway:'home',team:{id:'2',displayName:'Cleveland Guardians'},score:'1'}];
+ const board={events:[{id:'123',date:stamp,competitions:[{date:stamp,competitors:teams,status:{type:{completed:true,state:'post'}}}]}]};
+ const game={gamePk:849817,gameDate:stamp,status:{abstractGameState:'Final',detailedState:'Final'},teams:{away:{team:{id:139,name:'Tampa Bay Rays'},score:3},home:{team:{id:114,name:'Cleveland Guardians'},score:1}}};
+ let calls=0;const get=async u=>{calls++;return {meta:{state:'reachable',observedAt:checked},data:u.includes('statsapi.mlb.com')?{dates:[{games:[game]}]}:board}};
+ const first=await M.mlbHistoricalSample(old,history,get,now);assert.equal(calls,2);assert.equal(first.state,'verified-payload');assert.equal(first.finalEvidence.length,1);assert.equal(first.historicalSample,true);assert.equal(first.requests,1);
+ const report={version:'provider-verification-v452',generatedAt:checked,providers:{'mlb-native':first}};
+ const P=require('../ai-core/production-forecast.js');assert.equal(P.independentHistoryCheck(report,board.events[0],'mlb',now),'verified');
+ calls=0;const again=await M.mlbHistoricalSample(old,history,get,now+60000,report);assert.equal(calls,0);assert.equal(again.requests,0);assert.equal(again.reusedFromPriorReport,true);assert.deepEqual(again.finalEvidence,first.finalEvidence);
+ calls=0;assert.equal((await M.mlbHistoricalSample({...old,outcome:'1'},history,get,now,report)).state,'historical-scoreboard-unconfirmed');assert.equal(calls,1);
+ calls=0;assert.equal((await M.mlbHistoricalSample(old,{...history,fixtureId:'999'},get,now,report)).state,'historical-fixture-unconfirmed');assert.equal(calls,0);
+ const changed=await M.mlbHistoricalSample(old,history,async u=>({meta:{state:'reachable',observedAt:checked},data:u.includes('statsapi.mlb.com')?{dates:[{games:[{...game,teams:{...game.teams,home:{...game.teams.home,score:2}}}]}]}:board}),now);
+ assert.equal(changed.state,'score-conflict');assert.equal(P.independentHistoryCheck({...report,providers:{'mlb-native':changed}},board.events[0],'mlb',now),'conflict');
+ calls=0;const future=await M.mlbHistoricalSample(old,{...history,observedAt:new Date(now+86400001).toISOString()},get,now+86400001,report);assert.equal(calls,2);assert.equal(future.reusedFromPriorReport,undefined);
+});
